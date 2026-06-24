@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>AquaClean Car Wash</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #dbeafe, #f0f9ff);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.chat-container {
+    width: 430px;
+    height: 630px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.chat-header {
+    background: #0369a1;
+    color: white;
+    padding: 18px;
+    text-align: center;
+    font-size: 21px;
+    font-weight: bold;
+}
+
+.chat-header small {
+    display: block;
+    font-size: 13px;
+    margin-top: 5px;
+    font-weight: normal;
+}
+
+.chat-box {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    background: #f8fafc;
+}
+
+.bot, .user {
+    margin: 10px 0;
+}
+
+.bot span {
+    background: #e2e8f0;
+    color: #0f172a;
+    padding: 11px 14px;
+    border-radius: 16px;
+    display: inline-block;
+    max-width: 85%;
+}
+
+.user {
+    text-align: right;
+}
+
+.user span {
+    background: #0284c7;
+    color: white;
+    padding: 11px 14px;
+    border-radius: 16px;
+    display: inline-block;
+    max-width: 80%;
+}
+
+.quick-options {
+    margin-top: 8px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.quick-options button {
+    background: white;
+    color: #0369a1;
+    border: 1px solid #7dd3fc;
+    border-radius: 12px;
+    padding: 9px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.option-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 10px;
+    background: #e0f2fe;
+}
+
+.option-buttons button {
+    background: white;
+    color: #0369a1;
+    border: 1px solid #7dd3fc;
+    border-radius: 12px;
+    padding: 10px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.option-buttons button:last-child {
+    grid-column: 1 / 3;
+}
+
+.input-area {
+    display: flex;
+    border-top: 1px solid #ddd;
+}
+
+input {
+    flex: 1;
+    padding: 13px;
+    border: none;
+    outline: none;
+}
+
+button.send {
+    padding: 13px 18px;
+    background: #0369a1;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="chat-container">
+    <div class="chat-header">
+        🚗 AquaClean Car Wash
+        <small>Asistente virtual de lavado y detallado</small>
+    </div>
+
+    <div class="chat-box" id="chat">
+        <div class="bot">
+            <span>👋 ¡Hola! Bienvenido a AquaClean Car Wash. ¿Qué deseas hacer hoy?</span>
+        </div>
+    </div>
+
+    <div class="option-buttons">
+        <button onclick="mostrarServicios()">🧼 Servicios</button>
+        <button onclick="enviarOpcion('Ver precios')">💰 Precios</button>
+        <button onclick="mostrarAgenda()">📅 Agendar</button>
+        <button onclick="enviarOpcion('Ubicación')">📍 Ubicación</button>
+        <button onclick="enviarOpcion('Contacto')">📞 Contacto</button>
+    </div>
+
+    <div class="input-area">
+        <input type="text" id="mensaje" placeholder="Escribe tu mensaje..." onkeydown="enviarConEnter(event)">
+        <button class="send" onclick="enviar()">Enviar</button>
+    </div>
+</div>
+
+<script>
+let servicioSeleccionado = "";
+let horarioSeleccionado = "";
+let codigoTicket = "";
+
+function generarTicket() {
+    return "AQ-" + Math.floor(1000 + Math.random() * 9000);
+}
+
+function agregarBot(texto) {
+    let chat = document.getElementById("chat");
+    chat.innerHTML += `<div class="bot"><span>${texto}</span></div>`;
+    chat.scrollTop = chat.scrollHeight;
+}
+
+function agregarUsuario(texto) {
+    let chat = document.getElementById("chat");
+    chat.innerHTML += `<div class="user"><span>${texto}</span></div>`;
+    chat.scrollTop = chat.scrollHeight;
+}
+
+function mostrarServicios() {
+    let chat = document.getElementById("chat");
+
+    chat.innerHTML += `
+        <div class="bot">
+            <span>🧼 Estos son nuestros servicios disponibles. Selecciona uno para ver la descripción:</span>
+            <div class="quick-options">
+                <button onclick="detalleServicio('basico')">🚗 Básico</button>
+                <button onclick="detalleServicio('premium')">✨ Premium</button>
+                <button onclick="detalleServicio('aspirado')">🧹 Aspirado</button>
+                <button onclick="detalleServicio('encerado')">🛡️ Encerado</button>
+                <button onclick="detalleServicio('motor')">🔧 Motor</button>
+                <button onclick="detalleServicio('detallado')">💎 Detallado</button>
+                <button onclick="detalleServicio('adicionales')">➕ Adicionales</button>
+            </div>
+        </div>
+    `;
+
+    chat.scrollTop = chat.scrollHeight;
+}
+
+function detalleServicio(tipo) {
+    if (tipo === "basico") {
+        agregarBot("🚗 Lavado básico: incluye lavado exterior, limpieza rápida de llantas y secado. Precio: L.150.");
+    }
+
+    if (tipo === "premium") {
+        agregarBot("✨ Lavado premium: incluye lavado exterior, aspirado interior, limpieza de tablero, llantas y aromatizante. Precio: L.250.");
+    }
+
+    if (tipo === "aspirado") {
+        agregarBot("🧹 Aspirado interior: limpieza de alfombras, asientos y área interna del vehículo. Precio: L.100.");
+    }
+
+    if (tipo === "encerado") {
+        agregarBot("🛡️ Encerado: protege la pintura, mejora el brillo y conserva el acabado del vehículo. Precio: L.300.");
+    }
+
+    if (tipo === "motor") {
+        agregarBot("🔧 Limpieza de motor: limpieza cuidadosa del área del motor, protegiendo sensores y componentes eléctricos.");
+    }
+
+    if (tipo === "detallado") {
+        agregarBot("💎 Detallado completo: limpieza profunda interior y exterior, tablero, llantas, vidrios, encerado y acabado premium. Desde L.700.");
+    }
+
+    if (tipo === "adicionales") {
+        agregarBot("🧩 Servicios adicionales: cambio de aceite y filtros, revisión de neumáticos, desodorización interior, limpieza antiempañante de vidrios y lavado profundo de tapicería.");
+    }
+}
+
+function mostrarAgenda() {
+    let chat = document.getElementById("chat");
+
+    chat.innerHTML += `
+        <div class="bot">
+            <span>📅 Primero selecciona el tipo de servicio que deseas agendar:</span>
+            <div class="quick-options">
+                <button onclick="seleccionarServicioAgenda('Lavado básico')">🚗 Básico</button>
+                <button onclick="seleccionarServicioAgenda('Lavado premium')">✨ Premium</button>
+                <button onclick="seleccionarServicioAgenda('Aspirado interior')">🧹 Aspirado</button>
+                <button onclick="seleccionarServicioAgenda('Encerado')">🛡️ Encerado</button>
+                <button onclick="seleccionarServicioAgenda('Limpieza de motor')">🔧 Motor</button>
+                <button onclick="seleccionarServicioAgenda('Detallado completo')">💎 Detallado</button>
+            </div>
+        </div>
+    `;
+
+    chat.scrollTop = chat.scrollHeight;
+}
+
+function seleccionarServicioAgenda(servicio) {
+    servicioSeleccionado = servicio;
+    agregarUsuario(servicio);
+
+    let chat = document.getElementById("chat");
+
+    chat.innerHTML += `
+        <div class="bot">
+            <span>Perfecto. Ahora selecciona un horario disponible para <b>${servicio}</b>:</span>
+            <div class="quick-options">
+                <button onclick="confirmarCita('Lunes 10:00 AM')">Lunes 10:00 AM</button>
+                <button onclick="confirmarCita('Martes 2:00 PM')">Martes 2:00 PM</button>
+                <button onclick="confirmarCita('Miércoles 9:00 AM')">Miércoles 9:00 AM</button>
+                <button onclick="confirmarCita('Viernes 11:00 AM')">Viernes 11:00 AM</button>
+            </div>
+        </div>
+    `;
+
+    chat.scrollTop = chat.scrollHeight;
+}
+
+function confirmarCita(dia) {
+    horarioSeleccionado = dia;
+    codigoTicket = generarTicket();
+
+    agregarUsuario(dia);
+
+    let ticket = `
+        🧾 <b>Ticket de solicitud</b><br><br>
+        🔖 <b>Número de ticket:</b> ${codigoTicket}<br>
+        🚗 <b>Servicio:</b> ${servicioSeleccionado}<br>
+        📅 <b>Fecha y hora:</b> ${horarioSeleccionado}<br>
+        📌 <b>Estado:</b> Pendiente de confirmación<br><br>
+        ✅ Tu solicitud fue recibida correctamente.<br>
+        Un asesor confirmará disponibilidad.<br><br>
+        <button onclick="abrirWhatsApp()" style="
+            background:#25D366;
+            color:white;
+            border:none;
+            padding:10px;
+            border-radius:10px;
+            font-weight:bold;
+            cursor:pointer;
+            width:100%;
+        ">📲 Confirmar por WhatsApp</button>
+    `;
+
+    agregarBot(ticket);
+}
+
+function abrirWhatsApp() {
+    let telefono = "50431719270";
+
+    let mensaje =
+`Hola, quiero confirmar mi cita en AquaClean Car Wash.
+
+🔖 Ticket: ${codigoTicket}
+🚗 Servicio: ${servicioSeleccionado}
+📅 Fecha y hora: ${horarioSeleccionado}
+📌 Estado: Pendiente de confirmación`;
+
+    let url = "https://wa.me/" + telefono + "?text=" + encodeURIComponent(mensaje);
+    window.open(url, "_blank");
+}
+
+function enviarOpcion(texto) {
+    document.getElementById("mensaje").value = texto;
+    enviar();
+}
+
+function enviarConEnter(event) {
+    if (event.key === "Enter") {
+        enviar();
+    }
+}
+
+async function enviar() {
+    let mensaje = document.getElementById("mensaje").value.trim();
+    if (!mensaje) return;
+
+    agregarUsuario(mensaje);
+
+    let res = await fetch("http://localhost:8080/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: mensaje
+    });
+
+    let respuesta = await res.text();
+    agregarBot(respuesta);
+
+    document.getElementById("mensaje").value = "";
+}
+</script>
+
+</body>
+</html>
